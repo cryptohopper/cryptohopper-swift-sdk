@@ -1,0 +1,70 @@
+name: Release
+
+# This repo uses bare `v*` tags so Swift Package Manager (and consumers
+# pinning via the git URL) can read the SemVer directly from the tag.
+# Same convention as the Go, PHP, and Dart SDKs.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Tag parity check
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          SWIFT_VERSION=$(grep 'sdkVersion = ' Sources/Cryptohopper/Version.swift | sed -E 's/.*= "(.+)"/\1/')
+          echo "Tag version    : ${TAG_VERSION}"
+          echo "Version.swift  : ${SWIFT_VERSION}"
+          if [ "${TAG_VERSION}" != "${SWIFT_VERSION}" ]; then
+            echo "Tag and Sources/Cryptohopper/Version.swift disagree — aborting"
+            exit 1
+          fi
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v3
+        with:
+          swift-version: "5.9"
+
+      - name: Build
+        run: swift build
+
+      - name: Run tests
+        run: swift test
+
+      - name: Determine prerelease flag
+        id: prerelease
+        run: |
+          if [[ "${GITHUB_REF_NAME}" =~ -(alpha|beta|rc) ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          prerelease: ${{ steps.prerelease.outputs.prerelease }}
+          generate_release_notes: true
+          body: |
+            ## Installation
+
+            Add to your `Package.swift` dependencies:
+
+            ```swift
+            .package(
+              url: "https://github.com/cryptohopper/cryptohopper-swift-sdk.git",
+              from: "${{ github.ref_name }}"
+            )
+            ```
+
+            Or in Xcode: **File → Add Package Dependencies** with the URL above.
+
+            See [CHANGELOG.md](https://github.com/cryptohopper/cryptohopper-swift-sdk/blob/main/CHANGELOG.md) for what changed.
