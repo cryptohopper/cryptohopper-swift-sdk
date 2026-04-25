@@ -18,8 +18,27 @@ public struct URLSessionHTTPClient: HTTPClient {
         self.session = session
     }
 
+    /// Uses a `dataTask` + `withCheckedThrowingContinuation` shim instead of
+    /// `URLSession.data(for:)` so it compiles on every platform we target —
+    /// the modern API is iOS 15 / macOS 12+ on Apple platforms and Swift 6
+    /// on Linux. The shim is portable and equivalent in behaviour.
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await session.data(for: request)
+        let (data, response): (Data, URLResponse) = try await withCheckedThrowingContinuation { cont in
+            let task = session.dataTask(with: request) { data, response, error in
+                if let error {
+                    cont.resume(throwing: error)
+                } else if let data, let response {
+                    cont.resume(returning: (data, response))
+                } else {
+                    cont.resume(throwing: CryptohopperError(
+                        code: .networkError,
+                        message: "URLSession returned no data and no error",
+                        status: 0
+                    ))
+                }
+            }
+            task.resume()
+        }
         guard let http = response as? HTTPURLResponse else {
             throw CryptohopperError(
                 code: .networkError,
