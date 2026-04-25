@@ -18,6 +18,20 @@ public struct URLSessionHTTPClient: HTTPClient {
         self.session = session
     }
 
+    /// Build a `URLSessionHTTPClient` whose underlying session enforces a
+    /// total per-request deadline matching `timeout`. `Transport` uses this
+    /// when no custom session is supplied — `URLSession.shared` defaults
+    /// `timeoutIntervalForResource` (the total deadline) to 7 days, so a
+    /// slow body could otherwise hang forever. Setting both
+    /// `timeoutIntervalForRequest` (idle) and `timeoutIntervalForResource`
+    /// (total) bounds the call to the user's configured timeout.
+    static func withTotalTimeout(_ timeout: TimeInterval) -> URLSessionHTTPClient {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = timeout
+        config.timeoutIntervalForResource = timeout
+        return URLSessionHTTPClient(session: URLSession(configuration: config))
+    }
+
     /// Uses a `dataTask` + `withCheckedThrowingContinuation` shim instead of
     /// `URLSession.data(for:)` so it compiles on every platform we target —
     /// the modern API is iOS 15 / macOS 12+ on Apple platforms and Swift 6
@@ -80,7 +94,11 @@ public actor Transport {
         self.timeout = timeout
         self.maxRetries = maxRetries
         self.userAgent = userAgent
-        self.httpClient = httpClient ?? URLSessionHTTPClient()
+        // When no custom HTTPClient is supplied, build one whose URLSession
+        // enforces `timeout` as a total deadline (not just an idle one).
+        // Custom HTTPClient implementations are responsible for their own
+        // timeout policy.
+        self.httpClient = httpClient ?? URLSessionHTTPClient.withTotalTimeout(timeout)
     }
 
     /// Perform a request against the Cryptohopper API. Unwraps the standard
