@@ -9,24 +9,24 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Swift on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+  macos:
+    name: Swift on macOS
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
-
-      - name: Set up Swift (Linux)
-        if: runner.os == 'Linux'
-        uses: swift-actions/setup-swift@v3
-        with:
-          swift-version: "5.9"
-
       - name: Build
         run: swift build
+      - name: Run tests
+        run: swift test
 
+  linux:
+    name: Swift on Linux
+    runs-on: ubuntu-latest
+    container:
+      image: swift:5.9-jammy
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build
+        run: swift build
       - name: Run tests
         run: swift test

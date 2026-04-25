@@ -141,7 +141,11 @@ public actor Transport {
                 return URLQueryItem(name: key, value: "\(value)")
             }
             if !items.isEmpty {
-                components?.queryItems = (components?.queryItems ?? []) + items
+                // Read existing items into a local first — Swift's exclusive-
+                // access rule rejects reading `components?.queryItems` inside
+                // the same expression that modifies it.
+                let existing = components?.queryItems ?? []
+                components?.queryItems = existing + items
             }
         }
         guard let url = components?.url else {

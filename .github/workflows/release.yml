@@ -13,6 +13,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    container:
+      image: swift:5.9-jammy
     steps:
       - uses: actions/checkout@v6
 
@@ -26,11 +28,6 @@ jobs:
             echo "Tag and Sources/Cryptohopper/Version.swift disagree — aborting"
             exit 1
           fi
-
-      - name: Set up Swift
-        uses: swift-actions/setup-swift@v3
-        with:
-          swift-version: "5.9"
 
       - name: Build
         run: swift build
