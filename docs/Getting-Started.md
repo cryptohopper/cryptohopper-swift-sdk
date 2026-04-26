@@ -162,7 +162,7 @@ struct PinnedHTTPClient: HTTPClient {
 let client = try Client(apiKey: token, httpClient: PinnedHTTPClient(session: pinned))
 ```
 
-When you supply a custom `HTTPClient`, you own its lifecycle — the SDK won't tear it down for you. The default `URLSessionHTTPClient` constructed by the SDK applies your `timeout:` to both the idle and total deadlines (iter-18 fix).
+When you supply a custom `HTTPClient`, you own its lifecycle — the SDK won't tear it down for you. The default `URLSessionHTTPClient` constructed by the SDK applies your `timeout:` to both the idle and total deadlines (a `URLSessionHTTPClient.withTotalTimeout(_:)` factory sets `timeoutIntervalForRequest` and `timeoutIntervalForResource` together so body reads can't exceed the budget).
 
 ## Common pitfalls
 

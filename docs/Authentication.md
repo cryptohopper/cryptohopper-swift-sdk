@@ -106,7 +106,7 @@ let client = try Client(
 
 `timeout:` is a `TimeInterval` (seconds) — the per-request total deadline. Defaults to 30.
 
-The default `URLSessionHTTPClient` applies your `timeout:` to **both** `URLSessionConfiguration.timeoutIntervalForRequest` (idle) and `timeoutIntervalForResource` (total deadline) — fixed in iter 18 to ensure body reads can't exceed the budget either. If you bring your own `HTTPClient` you're responsible for enforcing this yourself.
+The default `URLSessionHTTPClient` applies your `timeout:` to **both** `URLSessionConfiguration.timeoutIntervalForRequest` (idle) and `timeoutIntervalForResource` (total deadline) so body reads can't exceed the budget either — `URLSession.shared` defaults `timeoutIntervalForResource` to 7 days, which is rarely what you want. If you bring your own `HTTPClient` you're responsible for setting both fields yourself.
 
 `maxRetries:` is the number of automatic retries on HTTP 429. Default 3. Set to 0 to disable. See [Rate Limits](Rate-Limits.md).
 
