@@ -12,7 +12,7 @@ final class ClientTests: XCTestCase {
         }
     }
 
-    func testSendsBearerAndUserAgent() async throws {
+    func testSendsAccessTokenAndUserAgent() async throws {
         let mock = MockHTTPClient()
         mock.enqueue(body: "{\"data\":{\"id\":1}}")
         let client = try Client(apiKey: "test-token", httpClient: mock)
@@ -20,7 +20,8 @@ final class ClientTests: XCTestCase {
         _ = try await client.user.get()
 
         let req = mock.lastRequest!
-        XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer test-token")
+        XCTAssertEqual(req.value(forHTTPHeaderField: "access-token"), "test-token")
+        XCTAssertNil(req.value(forHTTPHeaderField: "Authorization"), "Cryptohopper v1 uses access-token, not Authorization: Bearer")
         XCTAssertTrue(req.value(forHTTPHeaderField: "User-Agent")!.hasPrefix("cryptohopper-sdk-swift/\(sdkVersion)"))
         XCTAssertEqual(req.value(forHTTPHeaderField: "Accept"), "application/json")
         XCTAssertNil(req.value(forHTTPHeaderField: "x-api-app-key"))
