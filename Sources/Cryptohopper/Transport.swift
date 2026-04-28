@@ -196,8 +196,11 @@ public actor Transport {
     }
 
     private func buildHeaders(hasBody: Bool) -> [String: String] {
+        // Cryptohopper Public API v1 uses `access-token: <token>`, not the
+        // OAuth2-conventional `Authorization: Bearer <token>`. The gateway
+        // in front of the API rejects Bearer with a SigV4 parse error.
         var headers = [
-            "Authorization": "Bearer \(apiKey)",
+            "access-token": apiKey,
             "Accept": "application/json",
             "User-Agent": buildUserAgent(),
         ]
