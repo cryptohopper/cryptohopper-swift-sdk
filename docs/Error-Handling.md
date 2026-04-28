@@ -49,7 +49,7 @@ The `.other(String)` case carries forward any new server-side codes the SDK pred
 | `.serverError` | 500–502, 504 | Cryptohopper's end | Retry with back-off |
 | `.serviceUnavailable` | 503 | Planned maintenance or downstream outage | Respect `retryAfterMs`; retry |
 | `.networkError` | — | DNS failure, TCP reset, TLS handshake failure | Retry; check your network |
-| `.timeout` | — | Hit the client-side `timeout:` (covers connect AND body since iter-18) | Retry; bump timeout if legitimately slow |
+| `.timeout` | — | Hit the client-side `timeout:` — covers both connect and body-read | Retry; bump timeout if legitimately slow |
 | `.unknown` | any | The SDK's status-mapping fall-through (rare; used for unmapped 4xx) | Inspect `error.status` and `error.message` |
 | `.other(String)` | any | Server returned a code the SDK didn't recognise | Pass through; future-proof your handler |
 
