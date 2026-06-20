@@ -13,7 +13,7 @@ jobs:
     name: Swift on macOS
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build
         run: swift build
       - name: Run tests
@@ -25,7 +25,7 @@ jobs:
     container:
       image: swift:5.9-jammy
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build
         run: swift build
       - name: Run tests

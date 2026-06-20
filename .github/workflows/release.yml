@@ -16,7 +16,7 @@ jobs:
     container:
       image: swift:5.9-jammy
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Tag parity check
         run: |
